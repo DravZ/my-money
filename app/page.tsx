@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBudgetPercentage, calculateTotals, formatCurrency, getBudgetMessage } from "@/lib/finance-utils";
-import { BASE_PATH } from "@/lib/site-config";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { useFinance } from "@/hooks/useFinance";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
@@ -54,18 +53,24 @@ export default function Home() {
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const toastId = useRef(0);
 
-  useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register(`${BASE_PATH}/service-worker.js`).catch(() => undefined);
-    }
-  }, []);
-
-  const showToast = (type: Toast["type"], message: string) => {
+  const showToast = useCallback((type: Toast["type"], message: string) => {
     toastId.current += 1;
     const id = toastId.current;
     setToasts((current) => [...current, { id, type, message }]);
     window.setTimeout(() => setToasts((current) => current.filter((toast) => toast.id !== id)), 3000);
-  };
+  }, []);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/service-worker.js").catch(() => {
+        showToast("error", "No se pudo registrar el service worker. Las alertas nativas no estarán disponibles.");
+      });
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (notifications.error) showToast("error", notifications.error);
+  }, [notifications.error, showToast]);
 
   const openBudget = () => {
     setBudgetInput(finance.budget.toFixed(2));
@@ -130,7 +135,8 @@ export default function Home() {
     const result = await notifications.enableNotifications();
     if (result === "granted") showToast("success", "Notificaciones activadas.");
     else if (result === "denied") showToast("warning", "Las notificaciones fueron denegadas.");
-    else showToast("info", "Este navegador no admite las notificaciones configuradas.");
+    else if (result === "unsupported") showToast("info", "Este navegador no admite las notificaciones configuradas.");
+    else showToast("error", "Se concedió el permiso, pero no se pudo mostrar la notificación. Revisa la configuración del navegador.");
   };
 
   const handleInstall = async () => {
@@ -147,7 +153,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <Image src={`${BASE_PATH}/images/icos/icon-96x96.png`} alt="" width={44} height={44} className="brand-logo" />
+          <Image src="/images/icos/icon-96x96.png" alt="" width={44} height={44} className="brand-logo" />
           <div>
             <p>Mi cartera</p>
             <h1>Mi Bolsillo</h1>
