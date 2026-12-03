@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#087f5b" />
+    <title>Mi Bolsillo - Sin conexión</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f7f5; color: #17352a; font-family: Arial, sans-serif; }
+      main { max-width: 380px; padding: 24px; text-align: center; }
+      img { width: 96px; height: 96px; border-radius: 22px; }
+      h1 { margin: 18px 0 8px; }
+      p { color: #728078; line-height: 1.5; }
+      button { border: 0; border-radius: 12px; background: #087f5b; color: white; padding: 12px 18px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/images/icos/icon-192x192.png" alt="" />
+      <h1>Estás sin conexión</h1>
+      <p>Mi Bolsillo sigue disponible con los datos guardados en este dispositivo.</p>
+      <button type="button" onclick="location.reload()">Volver a intentar</button>
+    </main>
+  </body>
+</html>
