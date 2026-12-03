@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBudgetPercentage, calculateTotals, formatCurrency, getBudgetMessage } from "@/lib/finance-utils";
+import { BASE_PATH } from "@/lib/site-config";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { useFinance } from "@/hooks/useFinance";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
@@ -55,7 +56,7 @@ export default function Home() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => undefined);
+      navigator.serviceWorker.register(`${BASE_PATH}/service-worker.js`).catch(() => undefined);
     }
   }, []);
 
@@ -146,7 +147,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <Image src="/images/icos/icon-96x96.png" alt="" width={44} height={44} className="brand-logo" />
+          <Image src={`${BASE_PATH}/images/icos/icon-96x96.png`} alt="" width={44} height={44} className="brand-logo" />
           <div>
             <p>Mi cartera</p>
             <h1>Mi Bolsillo</h1>

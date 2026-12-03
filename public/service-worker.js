@@ -1,4 +1,6 @@
-const CACHE_NAME = "mi-bolsillo-v1";
+const CACHE_NAME = "mi-bolsillo-v2";
+const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, "");
+const withBasePath = (path) => `${BASE_PATH}${path}`;
 const PRECACHE = [
   "/",
   "/offline.html",
@@ -10,7 +12,7 @@ const PRECACHE = [
   "/images/icos/icon-192x192.png",
   "/images/icos/icon-384x384.png",
   "/images/icos/icon-512x512.png",
-];
+].map(withBasePath);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,12 +38,12 @@ self.addEventListener("fetch", (event) => {
       fetch(event.request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(withBasePath("/"), copy));
           return response;
         })
         .catch(async () => {
           const cached = await caches.match(event.request);
-          return cached || caches.match("/offline.html");
+          return cached || caches.match(withBasePath("/offline.html"));
         })
     );
     return;
