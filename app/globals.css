@@ -143,6 +143,7 @@ button { cursor: pointer; }
 .progress-bar.danger { background: var(--red); max-width: 100%; }
 .budget-copy { justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
 .budget-copy span:first-child { color: var(--ink); font-weight: 700; }
+.budget-remaining { margin-top: 8px; }
 
 .actions {
   display: grid;
@@ -277,7 +278,7 @@ button { cursor: pointer; }
   .topbar { height: 72px; padding: 0 16px; }
   .brand-logo { width: 40px; height: 40px; }
   .brand h1 { font-size: 18px; }
-  .status { width: 36px; padding: 0; justify-content: center; font-size: 0; }
+  .status { width: auto; padding: 0 10px; justify-content: center; font-size: 12px; }
   .dashboard { width: calc(100% - 28px); margin-top: 14px; grid-template-columns: 1fr; gap: 12px; }
   .balance-card { min-height: 132px; padding: 22px; border-radius: 18px; }
   .wallet-mark { width: 52px; height: 52px; }

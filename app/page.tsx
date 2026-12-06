@@ -43,7 +43,7 @@ export default function Home() {
   const installPrompt = useInstallPrompt();
   const totals = useMemo(() => calculateTotals(finance.movements), [finance.movements]);
   const percentage = calculateBudgetPercentage(totals.expense, finance.budget);
-  const notifications = useNotifications(percentage, finance.budget);
+  const notifications = useNotifications(percentage, totals.expense, finance.budget);
   const [dialog, setDialog] = useState<DialogMode>(null);
   const [concept, setConcept] = useState("");
   const [amount, setAmount] = useState("");
@@ -162,7 +162,7 @@ export default function Home() {
         <div className="header-actions">
           <div className={`status ${isOnline ? "online" : "offline"}`}>
             <span />
-            {isOnline ? "En línea" : "Modo Offline"}
+            {isOnline ? "Online" : "Offline"}
           </div>
           <button className="icon-button" type="button" aria-label="Configurar presupuesto" onClick={openBudget}>
             <Icon name="gear" />
@@ -205,6 +205,10 @@ export default function Home() {
           <div className="budget-copy">
             <span>{getBudgetMessage(percentage)}</span>
             <span>{formatCurrency(totals.expense)} de {formatCurrency(finance.budget)}</span>
+          </div>
+          <div className="budget-copy budget-remaining">
+            <span>{totals.expense > finance.budget ? "Excedido por" : "Disponible"}</span>
+            <span>{formatCurrency(Math.abs(finance.budget - totals.expense))}</span>
           </div>
         </section>
 
