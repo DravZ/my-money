@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatCurrency } from "@/lib/finance-utils";
-import { STORAGE_KEYS } from "@/lib/storage";
 
 const notificationIcon = "/images/icos/icon-192x192.png";
 const notificationBadge = "/images/icos/icon-96x96.png";
 
 type BudgetAlert = {
-  level: "warning" | "exhausted" | "exceeded";
   title: string;
   body: string;
 };
@@ -17,20 +15,17 @@ function getBudgetAlert(expense: number, budget: number, percentage: number): Bu
   if (percentage < 80) return null;
   if (expense > budget) {
     return {
-      level: "exceeded",
-      title: "Presupuesto excedido",
+      title: `Presupuesto excedido (${Math.floor(percentage)}%)`,
       body: `Has gastado ${formatCurrency(expense)}; superaste tu presupuesto de ${formatCurrency(budget)} por ${formatCurrency(expense - budget)}.`,
     };
   }
   if (expense === budget) {
     return {
-      level: "exhausted",
-      title: "Presupuesto agotado",
+      title: "Presupuesto agotado (100%)",
       body: `Has utilizado todo tu presupuesto de ${formatCurrency(budget)}.`,
     };
   }
   return {
-    level: "warning",
     title: `Presupuesto al ${Math.floor(percentage)}%`,
     body: `Has gastado ${formatCurrency(expense)} de ${formatCurrency(budget)}. Te quedan ${formatCurrency(budget - expense)}.`,
   };
@@ -40,18 +35,21 @@ export function useNotifications(
   percentage: number,
   expense: number,
   budget: number,
+  hydrated: boolean,
 ) {
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const previousExpense = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!hydrated) return;
+    const expenseWas = previousExpense.current;
+    previousExpense.current = expense;
+    if (expenseWas === null || expense <= expenseWas) return;
+
     const alert = getBudgetAlert(expense, budget, percentage);
-    if (!alert) {
-      window.localStorage.removeItem(STORAGE_KEYS.budgetAlert);
-      return;
-    }
+    if (!alert) return;
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    if (window.localStorage.getItem(STORAGE_KEYS.budgetAlert) === alert.level) return;
 
     const alertBudget = async () => {
       try {
@@ -62,14 +60,13 @@ export function useNotifications(
           icon: notificationIcon,
           badge: notificationBadge,
         });
-        window.localStorage.setItem(STORAGE_KEYS.budgetAlert, alert.level);
         setError(null);
       } catch {
         setError("No se pudo mostrar la alerta de presupuesto.");
       }
     };
     void alertBudget();
-  }, [percentage, expense, budget, alertsEnabled]);
+  }, [percentage, expense, budget, hydrated, alertsEnabled]);
 
   const enableNotifications = async () => {
     if (!("Notification" in window) || !("serviceWorker" in navigator)) {
@@ -93,7 +90,6 @@ export function useNotifications(
           icon: notificationIcon,
           badge: notificationBadge,
         });
-        window.localStorage.setItem(STORAGE_KEYS.budgetAlert, currentAlert.level);
       } else {
         await registration.showNotification("Notificaciones activadas", {
           body: "Te avisaremos cuando tus gastos alcancen el 80% de tu presupuesto mientras la aplicación esté abierta.",

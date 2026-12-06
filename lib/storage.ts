@@ -2,7 +2,6 @@ import type { FinanceState } from "@/types/finance";
 
 export const STORAGE_KEYS = {
   finance: "mi-bolsillo-finance",
-  budgetAlert: "mi-bolsillo-budget-alert",
 } as const;
 
 export function loadFinance(): FinanceState {

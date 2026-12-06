@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { calculateBudgetPercentage, calculateTotals, formatCurrency, getBudgetMessage } from "@/lib/finance-utils";
-import { STORAGE_KEYS } from "@/lib/storage";
 import { useFinance } from "@/hooks/useFinance";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -43,7 +42,7 @@ export default function Home() {
   const installPrompt = useInstallPrompt();
   const totals = useMemo(() => calculateTotals(finance.movements), [finance.movements]);
   const percentage = calculateBudgetPercentage(totals.expense, finance.budget);
-  const notifications = useNotifications(percentage, totals.expense, finance.budget);
+  const notifications = useNotifications(percentage, totals.expense, finance.budget, finance.hydrated);
   const [dialog, setDialog] = useState<DialogMode>(null);
   const [concept, setConcept] = useState("");
   const [amount, setAmount] = useState("");
@@ -121,7 +120,6 @@ export default function Home() {
       showToast("error", "No se pudo guardar el presupuesto.");
       return;
     }
-    window.localStorage.removeItem(STORAGE_KEYS.budgetAlert);
     showToast("success", "Presupuesto actualizado.");
     setDialog(null);
   };
